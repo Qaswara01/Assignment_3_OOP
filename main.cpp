@@ -41,4 +41,3 @@ int main() {
     }
     return 0;
 }
-Displaying XO_Game.h.
