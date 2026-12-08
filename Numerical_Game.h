@@ -45,6 +45,34 @@ class Num_Board :public bgf::Board<int>{
         } 
         return moves;
       }
+ bool is_win(const  bgf::Player<int>& player)const override {
+     if (
+         (board[1][1] + board[1][2] + board[1][0] == 15) ||
+         (board[2][1] + board[2][2] + board[2][0] == 15)
+         || (board[0][1] + board[0][2] + board[0][0] == 15) ||
+         (board[1][1] + board[2][1] + board[0][1] == 15) ||
+         (board[1][2] + board[2][2] + board[0][2] == 15) || (board[1][0] + board[2][0] + board[0][0] == 15) || (board[1][1] + board[2][2] + board[0][0] == 15)||
+         (board[1][1] + board[2][0] + board[0][2] == 15))
+         return 1;
+     else  return false;
+
+ };
+
+ bool is_draw(const  bgf::Player<int>& player) const override {
+    if(!is_win(player)){
+        for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            
+            if (board[i][j])continue;
+            else return false;
+
+            
+        }
+            }
+        return true;
+        
+    }
+ };
       
 };
 
