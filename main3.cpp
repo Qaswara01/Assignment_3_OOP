@@ -3,11 +3,20 @@
 #include <iostream>
 #include <limits>
 #include "Numerical_Game.h"
+#include "XO_Game.h"
 using namespace std;
 
 void play_Tice_tac_toe() {
     auto ui = make_shared<Tice_tac_toeConsoleUI>();
     auto board = make_shared<Tice_tac_toeBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+void play_XO() {
+    auto ui = make_shared<XOConsoleUI>();
+    auto board = make_shared<XOBoard>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -21,6 +30,7 @@ int main() {
             << "==============================\n"
             << "1. Tice_tac_toe (3x3)\n"
             << "2. Numerical(3x3)\n"
+            << "3. XO (3x3)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -44,7 +54,9 @@ int main() {
             bgf::GameEngine<int> engine(board, players, ui);
             engine.run();
             break;}
-        
+        case 3:
+            play_XO();
+            break;
         default:
             cout << "Invalid choice. Try again.\n";
             break;
