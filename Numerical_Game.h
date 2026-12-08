@@ -61,11 +61,12 @@ class Num_Board :public bgf::Board<int>{
 
 
  bool is_win(const  bgf::Player<int>& player)const override {
-    for (int i = 0; i < 3; ++i) {
-        if ((board[i][0] == 0 && board[i][1] == 0&& board[i][2] == 0) ||
-            (board[0][i] == 0 && board[1][i] == 0 && board[2][i] == 0)) {
-            return false;
-        }
+  for (int i = 0; i < 3; ++i) {
+    if ((board[i][0] == 0 && board[i][1] == 0&& board[i][2] == 0) ||
+        (board[0][i] == 0 && board[1][i] == 0 && board[2][i] == 0)|| ( board[1][1]==0 && board[2][2] == 0 && board[0][0] == 0 ) ||
+        (board[1][1] == 0 && board[2][0] == 0 && board[0][2] == 0)) {
+        return false;
+    }
     }
     if (
       (board[1][1] + board[1][2] + board[1][0] == 15) ||
