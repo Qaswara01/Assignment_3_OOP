@@ -45,6 +45,21 @@ class Num_Board :public bgf::Board<int>{
         } 
         return moves;
       }
+      bool undo_move(const bgf::Move<int>& move) override {
+         int x = move.get_x(), y = move.get_y(), num = move.get_symbol();
+         if (!in_bounds(x, y) || board[x][y] != num) return false;
+         board[x][y] = 0;
+         used[num] = false;
+         --n_moves;
+        return true;
+        }
+
+      std::unique_ptr<bgf::Board<int>> clone() const override {
+        return std::make_unique<Num_Board>(*this);   
+        }    
+
+
+
  bool is_win(const  bgf::Player<int>& player)const override {
     for (int i = 0; i < 3; ++i) {
         if ((board[i][0] == 0 && board[i][1] == 0&& board[i][2] == 0) ||
@@ -82,6 +97,75 @@ class Num_Board :public bgf::Board<int>{
  };
       
 };
+class Num_MinimaxPlayer : public bgf::Player<int> {
+private:
+    int max_depth;
+
+    int minimax(bgf::Board<int>& b, int depth, bool ai_to_move, int alpha, int beta) const {
+        int who = ai_to_move ? symbol : 3 - symbol;
+        auto moves = b.get_valid_moves(who);
+        if (moves.empty() || depth >= max_depth) return 0;   // draw or search limit
+
+        bgf::Player<int> probe("probe", who, bgf::PlayerType::AI);
+
+        if (ai_to_move) {
+            int best = numeric_limits<int>::min();
+            for (const auto& m : moves) {
+                b.update_board(m);
+                int score = b.is_win(probe) ? 100 - depth
+                                            : minimax(b, depth + 1, false, alpha, beta);
+                b.undo_move(m);
+                best = max(best, score);
+                alpha = max(alpha, best);
+                if (beta <= alpha) break;
+            }
+            return best;
+        } else {
+            int best = numeric_limits<int>::max();
+            for (const auto& m : moves) {
+                b.update_board(m);
+                int score = b.is_win(probe) ? depth - 100
+                                            : minimax(b, depth + 1, true, alpha, beta);
+                b.undo_move(m);
+                best = min(best, score);
+                beta = min(beta, best);
+                if (beta <= alpha) break;
+            }
+            return best;
+        }
+    }
+
+public:
+    Num_MinimaxPlayer(string name, int symbol, int depth = 4)
+        : bgf::Player<int>(name, symbol, bgf::PlayerType::AI), max_depth(depth) {}
+
+    optional<bgf::Move<int>> choose_move() override {
+        const bgf::Board<int>* real = get_board_ptr();
+        if (!real) return nullopt;
+
+        auto sim = real->clone();
+        if (!sim) return nullopt;
+
+        auto candidates = sim->get_valid_moves(symbol);
+        if (candidates.empty()) return nullopt;
+
+        bgf::Player<int> probe("probe", symbol, bgf::PlayerType::AI);
+        int best_score = numeric_limits<int>::min();
+        optional<bgf::Move<int>> best_move = nullopt;
+
+        for (const auto& m : candidates) {
+            sim->update_board(m);
+            int score = sim->is_win(probe) ? 100       // immediate win
+                                           : minimax(*sim, 1, false,
+                                                     numeric_limits<int>::min(),
+                                                     numeric_limits<int>::max());
+            sim->undo_move(m);
+            if (score > best_score) { best_score = score; best_move = m; }
+        }
+        return best_move;
+    }
+};
+
 
 class Num_UI : public bgf::ConsoleUI<int>{
     public:
@@ -108,8 +192,11 @@ class Num_UI : public bgf::ConsoleUI<int>{
             if(type == bgf::PlayerType::HUMAN){
                 players[i] = make_shared<bgf::Player<int>>(name,symbol, type);
             }
-            else{
-                players[i] = make_shared< bgf::RandomPlayer<int>>(name, symbol);
+            else if (type == bgf::PlayerType::AI) {
+                players[i] = make_shared<Num_MinimaxPlayer>(name, symbol);
+            }
+            else {
+                players[i] = make_shared<bgf::RandomPlayer<int>>(name, symbol);
             }
         }
         return players;

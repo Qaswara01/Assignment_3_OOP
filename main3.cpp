@@ -1,7 +1,7 @@
 #include "BoardGame_Framework.h"
 #include "Memory_Tice-tac-toe.h"
 #include <iostream>
-#include<limits>
+#include <limits>
 #include "Numerical_Game.h"
 using namespace std;
 
@@ -37,14 +37,14 @@ int main() {
         case 1:
             play_Tice_tac_toe();
             break;
-            case 2:
-
+        case 2:{
             auto board = make_shared<Num_Board>();
-    auto ui = make_shared<Num_UI>();
-    auto players = ui->setup_players();
-    bgf::GameEngine<int> engine(board, players, ui);
-    engine.run();
-    break;
+            auto ui = make_shared<Num_UI>();
+            auto players = ui->setup_players();
+            bgf::GameEngine<int> engine(board, players, ui);
+            engine.run();
+            break;}
+        
         default:
             cout << "Invalid choice. Try again.\n";
             break;
