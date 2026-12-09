@@ -93,7 +93,7 @@ private:
     int minimax(bgf::Board<int>& b, int depth, bool ai_to_move, int alpha, int beta) const {
         int who = ai_to_move ? symbol : 3 - symbol;
         auto moves = b.get_valid_moves(who);
-        if (moves.empty() || depth >= max_depth) return 0;   // draw or search limit
+        if (moves.empty() || depth >= max_depth) return 0;   
 
         bgf::Player<int> probe("probe", who, bgf::PlayerType::AI);
 
@@ -144,7 +144,7 @@ public:
 
         for (const auto& m : candidates) {
             sim->update_board(m);
-            int score = sim->is_win(probe) ? 100       // immediate win
+            int score = sim->is_win(probe) ? 100      
                                            : minimax(*sim, 1, false,
                                                      numeric_limits<int>::min(),
                                                      numeric_limits<int>::max());
