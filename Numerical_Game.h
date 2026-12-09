@@ -7,6 +7,22 @@ using namespace std;
 class Num_Board :public bgf::Board<int>{
     private:
      bool used[10];
+     
+     bool has_line_15() const {
+        static const int lines[8][3][2] = {
+            {{0,0},{0,1},{0,2}}, {{1,0},{1,1},{1,2}}, {{2,0},{2,1},{2,2}},
+            {{0,0},{1,0},{2,0}}, {{0,1},{1,1},{2,1}}, {{0,2},{1,2},{2,2}},
+            {{0,0},{1,1},{2,2}}, {{0,2},{1,1},{2,0}}
+        };
+        for (const auto& l : lines) {
+            int a = board[l[0][0]][l[0][1]];
+            int b = board[l[1][0]][l[1][1]];
+            int c = board[l[2][0]][l[2][1]];
+            if (a != 0 && b != 0 && c != 0 && a + b + c == 15)
+                return true;
+        }
+        return false;
+    }
     public:
      Num_Board(): bgf::Board<int>(3,3,0){
         for(int i = 0; i< 10;i++ ){
@@ -56,50 +72,20 @@ class Num_Board :public bgf::Board<int>{
 
       std::unique_ptr<bgf::Board<int>> clone() const override {
         return std::make_unique<Num_Board>(*this);   
-        }    
-
-
-
-  bool stat;
-    bool is_win(const  bgf::Player<int>& player)const override {
-        for (int i = 0; i < 3; ++i) {
-            if ((board[i][0] != 0 && board[i][1] != 0 && board[i][2] != 0) ||
-                (board[0][i] != 0 && board[1][i] != 0 && board[2][i] != 0) || (board[1][1] != 0 && board[2][2] != 0 && board[0][0] != 0) ||
-                (board[1][1] != 0 && board[2][0] != 0 && board[0][2] != 0)) 
-                bool stat = 1;
-                else  bool stat = 0;
-            if (stat) {
-                if (
-                    (board[1][1] + board[1][2] + board[1][0] == 15) ||
-                    (board[2][1] + board[2][2] + board[2][0] == 15)
-                    || (board[0][1] + board[0][2] + board[0][0] == 15) ||
-                    (board[1][1] + board[2][1] + board[0][1] == 15) ||
-                    (board[1][2] + board[2][2] + board[0][2] == 15) || (board[1][0] + board[2][0] + board[0][0] == 15) || (board[1][1] + board[2][2] + board[0][0] == 15) ||
-                    (board[1][1] + board[2][0] + board[0][2] == 15))
-                    return 1;
-            }
-            else  return false;
-
-        }
-    };
-
- bool is_draw(const  bgf::Player<int>& player) const override {
-    if(!is_win(player)){
-        for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 3; j++) {
-            
-            if (board[i][j])continue;
-            else return false;
-
-            
-        }
-            }
-        return true;
+        } 
         
+
+    bool is_win(const bgf::Player<int>& player) const override{
+        bool last_was_p1 =(n_moves % 2 == 1);
+        bool asked_is_p1 =(player.get_symbol() == 1);
+        return has_line_15() && (last_was_p1 == asked_is_p1);
     }
+    bool is_draw(const bgf::Player<int>&) const override{
+        return n_moves == 9 && !has_line_15();
+    }
+ 
  };
       
-};
 class Num_MinimaxPlayer : public bgf::Player<int> {
 private:
     int max_depth;

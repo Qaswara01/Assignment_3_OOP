@@ -1,0 +1,67 @@
+1. Game rules
+
+Numerical Tic-Tac-Toe is played on a 3×3 grid.
+
+Player 1 plays odd numbers (1, 3, 5, 7, 9). Player 2 plays even numbers (2, 4, 6, 8).
+
+Each number can be used once in the game.
+
+Player 1 moves first. The players alternate.
+
+The first player to complete a row, column or diagonal of three numbers that add up to 15 wins. If the board fills with no line, it's a draw.
+
+2. Classes and responsibilities
+
+Class Inherits from Responsibility
+
+Num_Board bgf::Board<int> Holds the grid. Enforces the rules: move validation, win and draw detection, undo, clone, list of valid moves
+
+Num_MinimaxPlayer bgf::Player<int> Smart AI that picks a move using minimax with alpha-beta pruning
+
+Num_UI bgf::ConsoleUI<int> Console input and output: draws the board, creates the players, reads a human move
+
+bgf::GameEngine<int> (framework, reused as-is) Runs turns, calls the boards win. Draw checks and prints the result
+
+bgf::RandomPlayer<int> (framework, reused as-is) Random computer player
+
+Everything is built on BoardGame_Framework.h. The framework is a template, so the game just instantiates it with T = int: cells hold numbers of 'X' and 'O'. The engine, the base Player and the random player needed no changes, which's the point of the framework.
+
+3. Board storage
+
+The board is a vector<vector<int>> inherited from Board<int>, sized 3×3 and initialised to 0, where 0 means a cell. Num_Board adds a bool used[10] array where used[n]'s true once the number n has been placed. Together they answer "is this cell free?". Is this number still available?" in constant time.
+
+4. Move validation, win and draw
+
+update_board rejects a move unless all of these hold:
+
+The cell is inside the board and currently 0.
+
+The number is between 1 and 9.
+
+The number hasn't been used.
+
+The number has the parity for the turn. N_moves even means numbers, n_moves odd means even numbers.
+
+If it passes, the board stores the number, marks it used and increments n_moves. GameEngine::submit_move then checks win first, draw. A draw means all 9 cells are filled with no 15-line.
+
+One design decision is the distinctive part of the code. In X-O, a players symbol and the symbol on a move are the thing. Here they differ:
+
+A players symbol is a tag, 1 for the odd player and 2 for the even player.
+
+A moves symbol is the number placed.
+
+get_valid_moves(symbol) uses the players tag to decide whether to generate odd or even numbers. Each empty cell is paired with each number of that parity. That lets the frameworks RandomPlayer work with no changes. It gives the AI its move list.
+
+For the AI, choose_move clones the board and tries every candidate on the copy. Minimax searches up to 4 plies deep with alpha-beta pruning. A win scores 100. Depth ( faster wins are preferred), a loss scores depth. 100 And anything else scores 0. Every trial move is undone with undo_move. Clone() and undo_move() are what make this possible.
+
+5. Difficulties and what makes it different from X-O
+
+What's different from X-O
+
+Players don't have their own symbols. They have number pools. A number can never be reused.
+
+The win condition is arithmetic (a sum of 15), not three symbols in a row.
+
+The players symbol and the moves symbol mean things, as described above.
+
+The numbers 1–9 form a 3×3 square (2-7-6 / 9-5-1 / 4-3-8), so every winning line corresponds to one of 8 triples that sum to 15.
