@@ -1,0 +1,101 @@
+#include "BoardGame_Framework.h"
+#include "Memory_Tice-tac-toe.h"
+#include <iostream>
+#include <limits>
+#include "Numerical_Game.h"
+#include "game_3.h"
+#include"C:\Users\CITY STORE\Desktop\ass3part2\Project1\Tic-tac-toe_game_4.h"
+#include <iostream>
+using namespace std;
+
+void play_Tice_tac_toe() {
+    auto ui = make_shared<Tice_tac_toeConsoleUI>();
+    auto board = make_shared<Tice_tac_toeBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+/*void playgame_3() {
+    auto ui = make_shared<XOConsoleUI>();
+    auto board = make_shared<XOBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    //bgf::GameEngine<char> game(board, players, ui);
+    
+    game.run();
+}*/
+
+int main() {
+    srand(time(0));
+    while (true) {
+        cout << "\n==============================\n"
+            << "   FCAI Board Games Menu\n"
+            << "==============================\n"
+            << "1. SUS (3x3)\n"
+            << "2. Four-in-a-row\n"
+            << "3.Tice_tac_toe (5x5)\n"
+            << "4.Tic-tac-toe_word(3x3)\n"
+            << "5.Misère Tic Tac Toe\n";
+        cout << "6. Diamond Tic-Tac-Toe\n";
+        cout << "7.4 x 4 Tic-Tac-Toe\n";
+        cout << "8. Pyramid Tic-Tac-To\n";
+        cout << "9. Numerical Tic-Tac-Toe (Group)\n";
+        cout << "10. Obstacles Tic-Tac-Toe (Group\n";
+        cout << "11. Memory Tic-Tac-Toe (Group)\n";
+        cout << "0. Exit\n";
+        cout << "Choose a game: ";
+        cout << "\n==============================\n";
+        cout << "\n==============================\n";
+        cout << "\n==============================\n";
+       
+
+        int choice;
+        if (!(cin >> choice)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
+
+        if (choice == 0) break;
+
+        switch (choice) {
+        case 1:
+           play_Tice_tac_toe();
+            break;
+        case 2:{
+            auto board = make_shared<Num_Board>();
+            auto ui = make_shared<Num_UI>();
+            auto players = ui->setup_players();
+            bgf::GameEngine<int> engine(board, players, ui);
+            engine.run();
+            break;}
+        case 3: {
+           // void playgame_3();
+            auto ui = make_shared<XOConsoleUI>();
+            auto board = make_shared<XOBoard>();
+            auto players = ui->setup_players();
+            bgf::GameEngine<char> game(board, players, ui);
+            //bgf::GameEngine<char> game(board, players, ui);
+
+            game.run();
+            break;
+        }
+        case 4:
+        {
+            auto ui = make_shared<wordConsoleUI>();
+            auto board = make_shared<wordBoard>();
+            auto players = ui->setup_players();
+            bgf::GameEngine<char> game(board, players, ui);
+            //bgf::GameEngine<char> game(board, players, ui);
+
+            game.run();
+            break;
+        }
+        default:
+            cout << "Invalid choice. Try again.\n";
+            break;
+        }
+    }
+    return 0;
+}
