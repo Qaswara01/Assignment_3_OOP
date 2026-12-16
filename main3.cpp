@@ -5,6 +5,7 @@
 #include "Numerical_Game.h"
 #include "XO_Game.h"
 #include "SUS.h"
+#include "FourInRow.h"
 using namespace std;
 
 void play_Tice_tac_toe() {
@@ -14,6 +15,14 @@ void play_Tice_tac_toe() {
 
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
+}
+void play_Numerical() {
+    auto board = make_shared<Num_Board>();
+    auto ui = make_shared<Num_UI>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<int> engine(board, players, ui);
+    engine.run();
 }
 void play_XO() {
     auto ui = make_shared<XOConsoleUI>();
@@ -45,16 +54,25 @@ void play_SUS() {
 
     return ;
 }
+void play_FourInRow() {
+    auto board = make_shared<FourInRowBoard>();
+    auto ui = make_shared<FourInRowConsoleUI>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main() {
     while (true) {
         cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            << "1. Tice_tac_toe (3x3)\n"
+            << "1. Memory Tice_tac_toe (3x3)\n"
             << "2. Numerical(3x3)\n"
             << "3. XO (3x3)\n"
             << "4. SUS (3x3)\n"
+            << "5. Four In a Row (6x7)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -72,11 +90,7 @@ int main() {
             play_Tice_tac_toe();
             break;
         case 2:{
-            auto board = make_shared<Num_Board>();
-            auto ui = make_shared<Num_UI>();
-            auto players = ui->setup_players();
-            bgf::GameEngine<int> engine(board, players, ui);
-            engine.run();
+            play_Numerical();
             break;}
         case 3:
             play_XO();
@@ -84,10 +98,13 @@ int main() {
         case 4:
         play_SUS();
             break;
+        case 5:
+        play_FourInRow();
+        break;
             case 0:
             cout << "Exiting the program.\n";
             return 0;
-            
+
         default:
             cout << "Invalid choice. Try again.\n";
             break;
