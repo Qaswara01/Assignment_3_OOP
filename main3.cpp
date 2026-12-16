@@ -6,6 +6,8 @@
 #include "XO_Game.h"
 #include "SUS.h"
 #include "FourInRow.h"
+#include "game_3.h"
+#include"Tic-tac-toe_game_4.h"
 using namespace std;
 
 void play_Tice_tac_toe() {
@@ -73,6 +75,8 @@ int main() {
             << "3. XO (3x3)\n"
             << "4. SUS (3x3)\n"
             << "5. Four In a Row (6x7)\n"
+            <<"6.Tic-tac-toe_word(3x3)\n"
+            <<"7.Tice_tac_toe (5x5)\n\n";
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -101,6 +105,25 @@ int main() {
         case 5:
         play_FourInRow();
         break;
+             case 6:
+                 { auto ui = make_shared<XOConsoleUI>();
+            auto board = make_shared<XOBoard>();
+            auto players = ui->setup_players();
+            bgf::GameEngine<char> game(board, players, ui);
+        break;}
+             case 7:
+                 {
+                     auto ui = make_shared<wordConsoleUI>();
+            auto board = make_shared<wordBoard>();
+            auto players = ui->setup_players();
+            bgf::GameEngine<char> game(board, players, ui);
+            //bgf::GameEngine<char> game(board, players, ui);
+
+            game.run();
+            break;
+                 }
+   
+     
             case 0:
             cout << "Exiting the program.\n";
             return 0;
