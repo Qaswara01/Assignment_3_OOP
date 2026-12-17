@@ -6,6 +6,7 @@
 #include "game_3.h"
 #include "4D_board_game.h"
 #include "pyramid.h"
+#include "Obstacles.h"
 #include"C:\Users\CITY STORE\Desktop\ass3part2\Project1\Tic-tac-toe_game_4.h"
 #include <iostream>
 using namespace std;
@@ -105,6 +106,14 @@ int main() {
         case 8: {
             auto board = make_shared<pyramid_Board>();
             auto ui = make_shared<pyramid_UI>();
+            auto players = ui->setup_players();
+            bgf::GameEngine<char> game(board, players, ui);
+            game.run();
+            break;
+        }
+        case 10: {
+            auto board = make_shared<obs_Board>();
+            auto ui = make_shared<ObstaclesUI>();
             auto players = ui->setup_players();
             bgf::GameEngine<char> game(board, players, ui);
             game.run();
