@@ -5,12 +5,12 @@
 #include <limits>
 
 
-New_Board::New_Board() : bgf::Board<char>(4, 4, '.') {
+fourD_Board::fourD_Board() : bgf::Board<char>(4, 4, '.') {
     board[0] = {'O', 'X', 'O', 'X'};
     board[3] = {'X', 'O', 'X', 'O'};
 }
 
-bool New_Board::update_board(const bgf::Move<char>& move) {
+bool fourD_Board::update_board(const bgf::Move<char>& move) {
     if (!move.has_origin()) return false;
     auto [from_X, from_Y] = *move.get_origin();
     int to_X = move.get_x();
@@ -26,7 +26,7 @@ bool New_Board::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
-bool New_Board::undo_move(const bgf::Move<char>& move) {
+bool fourD_Board::undo_move(const bgf::Move<char>& move) {
     if (!move.has_origin()) return false;
     auto [fromX, fromY] = *move.get_origin();
     board[fromX][fromY] = move.get_symbol();
@@ -35,7 +35,7 @@ bool New_Board::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 
-bool New_Board::is_win(const bgf::Player<char>& player) const {
+bool fourD_Board::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
     const int dirs[4][2] = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
 
@@ -54,13 +54,13 @@ bool New_Board::is_win(const bgf::Player<char>& player) const {
     return false;
 }
 
-bool New_Board::is_draw(const bgf::Player<char>& player) const {
+bool fourD_Board::is_draw(const bgf::Player<char>& player) const {
     if (n_moves >= 100) return true;
     char opponent = (player.get_symbol() == 'X') ? 'O' : 'X';
     return get_valid_moves(opponent).empty();
 }
 
-std::vector<bgf::Move<char>> New_Board::get_valid_moves(char symbol) const {
+std::vector<bgf::Move<char>> fourD_Board::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
     const int dirs[4][2] = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
     for (int r = 0; r <= 3; r++) {
@@ -76,8 +76,8 @@ std::vector<bgf::Move<char>> New_Board::get_valid_moves(char symbol) const {
     return moves;
 }
 
-std::unique_ptr<bgf::Board<char>> New_Board::clone() const {
-    return std::make_unique<New_Board>(*this);
+std::unique_ptr<bgf::Board<char>> fourD_Board::clone() const {
+    return std::make_unique<fourD_Board>(*this);
 }
 
 
@@ -153,7 +153,7 @@ std::optional<bgf::Move<char>> AIPlayer::choose_move() {
 }
 
 
-std::shared_ptr<bgf::Player<char>> New_UI::create_player(const std::string& label, char symbol) {
+std::shared_ptr<bgf::Player<char>> fourD_UI::create_player(const std::string& label, char symbol) {
     std::string name = prompt_player_name(label);
     switch (prompt_player_type(label)) {
     case bgf::PlayerType::RANDOM:
@@ -165,13 +165,13 @@ std::shared_ptr<bgf::Player<char>> New_UI::create_player(const std::string& labe
     }
 }
 
-std::array<std::shared_ptr<bgf::Player<char>>, 2> New_UI::setup_players() {
+std::array<std::shared_ptr<bgf::Player<char>>, 2> fourD_UI::setup_players() {
     auto first = create_player("Player X", 'X');
     auto second = create_player("Player O", 'O');
     return {first, second};
 }
 
-std::optional<bgf::Move<char>> New_UI::get_human_move(const bgf::Player<char>& player) {
+std::optional<bgf::Move<char>> fourD_UI::get_human_move(const bgf::Player<char>& player) {
     std::cout << player.get_name() << " (" << player.get_symbol()
               << "), enter from_row from_column to_row to_column: ";
     int fr, fc, tr, tc;
