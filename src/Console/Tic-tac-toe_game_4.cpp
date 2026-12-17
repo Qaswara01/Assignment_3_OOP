@@ -1,20 +1,17 @@
-#pragma once
-#include "Tic-tac-toe_game_4.h"
+﻿#include "Tic-tac-toe_game_4.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
 #include <string>
-#include <algorithm>
 #include <fstream>
-#include<vector>
-#include<unordered_set>
-#include<cctype>
-#include<cstdlib>
-#include<ctime>
+#include <vector>
+#include <unordered_set>
+#include <cctype>
+#include <cstdlib>
+#include <ctime>
 using namespace std;
 
-
-// ====================wordBoard ====================
+// ==================== wordBoard ====================
 
 wordBoard::wordBoard() : bgf::Board<char>(3, 3, BLANK) {
 }
@@ -33,7 +30,6 @@ bool wordBoard::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
-
 bool wordBoard::undo_move(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
@@ -47,11 +43,9 @@ bool wordBoard::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 
-bool wordBoard::is_win(const bgf::Player<char>& player)const {
-    //char s = player.get_symbol();
+bool wordBoard::is_win(const bgf::Player<char>&) const {
     string word;
-    string x;
-static vector<string> dictionary = {
+    static const vector<string> dictionary = {
 "AAH", "AAL", "AAS", "ABA", "ABO", "ABS", "ABY", "ACE", "ACT", "ADD", "ADO", "ADS", "ADZ", "AFF", "AFT", "AGA", "AGE", "AGO", "AHA",
 "AID", "AIL", "AIM", "AIN", "AIR", "AIS", "AIT", "ALA", "ALB", "ALE", "ALL", "ALP", "ALS", "ALT", "AMA", "AMI", "AMP", "AMU", "ANA", "AND",
 "ANE", "ANI", "ANT", "ANY", "APE", "APT", "ARB", "ARC", "ARE", "ARF", "ARK", "ARM", "ARS", "ART", "ASH", "ASK", "ASP", "ASS", "ATE",
@@ -106,61 +100,50 @@ static vector<string> dictionary = {
 "YAH", "YAK", "YAM", "YAP", "YAR", "YAW", "YAY", "YEA", "YEH", "YEN", "YEP", "YES", "YET", "YEW", "YID", "YIN", "YIP", "YOB", "YOD",
 "YOK", "YOM", "YON", "YOU", "YOW", "YUK", "YUM", "YUP", "ZAG", "ZAP", "ZAX", "ZED", "ZEE", "ZEK", "ZIG", "ZIN", "ZIP", "ZIT", "ZOA",
 "ZOO"
-};
-
+    };
 
     for (int i = 0; i < 3; ++i) {
-        // if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
-            // (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
         word = "";
         word += board[i][0];
         word += board[i][1];
         word += board[i][2];
-
-        if (find(dictionary.begin(), dictionary.end(), word) != dictionary.end())
-
+        if (find(dictionary.begin(), dictionary.end(), word) != dictionary.end()) {
             return true;
-        else
-        {
-            word = "";
-            word += board[0][i];
-            word += board[1][i];
-            word += board[2][i];
-            if (find(dictionary.begin(), dictionary.end(), word) != dictionary.end())
-                return true;
+        }
+
+        word = "";
+        word += board[0][i];
+        word += board[1][i];
+        word += board[2][i];
+        if (find(dictionary.begin(), dictionary.end(), word) != dictionary.end()) {
+            return true;
         }
     }
+
     word = "";
     word += board[0][0];
     word += board[1][1];
     word += board[2][2];
-    if (find(dictionary.begin(), dictionary.end(), word) != dictionary.end())
-
-        return 1;
-    else
-    {
-        word = "";
-        word += board[0][2];
-        word += board[1][1];
-        word += board[2][0];
-        if (find(dictionary.begin(), dictionary.end(), word) != dictionary.end())
-
-            return 1;
-        else return 0;
-        //(board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
-       // (board[0][2] == s && board[1][1] == s && board[2][0] == s);
+    if (find(dictionary.begin(), dictionary.end(), word) != dictionary.end()) {
+        return true;
     }
+
+    word = "";
+    word += board[0][2];
+    word += board[1][1];
+    word += board[2][0];
+    return find(dictionary.begin(), dictionary.end(), word) != dictionary.end();
 }
 
 bool wordBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && !is_win(player);
 }
 
-std::unique_ptr<bgf::Board<char>>wordBoard::clone() const {
+std::unique_ptr<bgf::Board<char>> wordBoard::clone() const {
     return std::make_unique<wordBoard>(*this);
 }
 
-std::vector<bgf::Move<char>>wordBoard::get_valid_moves(char symbol) const {
+std::vector<bgf::Move<char>> wordBoard::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
     moves.reserve(9 - n_moves);
 
@@ -172,6 +155,24 @@ std::vector<bgf::Move<char>>wordBoard::get_valid_moves(char symbol) const {
         }
     }
     return moves;
+}
+
+// ==================== wordRandomPlayer ====================
+
+wordRandomPlayer::wordRandomPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::RANDOM) {
+}
+
+std::optional<bgf::Move<char>> wordRandomPlayer::choose_move() {
+    const bgf::Board<char>* board = this->get_board_ptr();
+    if (!board) return std::nullopt;
+
+    std::vector<bgf::Move<char>> moves = board->get_valid_moves(this->symbol);
+    if (moves.empty()) return std::nullopt;
+
+    int idx = rand() % static_cast<int>(moves.size());
+    char letter = static_cast<char>('A' + (rand() % 26));
+    return bgf::Move<char>(moves[idx].get_x(), moves[idx].get_y(), letter);
 }
 
 // ==================== wordMinimaxPlayer ====================
@@ -200,8 +201,7 @@ int wordMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_m
             sim_board.undo_move(move);
         }
         return best_score;
-    }
-    else {
+    } else {
         int best_score = std::numeric_limits<int>::max();
         for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
             sim_board.update_board(move);
@@ -219,11 +219,13 @@ std::optional<bgf::Move<char>> wordMinimaxPlayer::choose_move() {
     std::unique_ptr<bgf::Board<char>> sim_board = board->clone();
     if (!sim_board) return std::nullopt;
 
-    char letter = 'A' + rand() % 26;
-    std::vector<bgf::Move<char>>candidates;
-    for (int i = 0;i < 3;i++) {
-        for (int j = 0;j < 3;j++) {
-            candidates.emplace_back(i, j, letter);
+    char letter = static_cast<char>('A' + (rand() % 26));
+    std::vector<bgf::Move<char>> candidates;
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            if (board->get_cell(i, j) == ' ') {
+                candidates.emplace_back(i, j, letter);
+            }
         }
     }
     if (candidates.empty()) return std::nullopt;
@@ -258,14 +260,14 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> wordConsoleUI::setup_players()
 
         switch (type) {
         case bgf::PlayerType::RANDOM:
-            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+            return std::make_shared<wordRandomPlayer>(name, symbol);
         case bgf::PlayerType::AI:
             return std::make_shared<wordMinimaxPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
         }
-        };
+    };
 
     return {
         create_player("Player X", 'X'),
@@ -275,17 +277,16 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> wordConsoleUI::setup_players()
 
 std::optional<bgf::Move<char>> wordConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
+    char letter;
     std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
         << "), enter x and y and a letter (0 to 2): ";
-    char letter;
 
-    while (!(std::cin >> x >> y >> letter) || x < 0 || x > 2 || y < 0 || y > 2 || (!isalpha(static_cast<unsigned char>(letter)))) {
-
-
+    while (!(std::cin >> x >> y >> letter) || x < 0 || x > 2 || y < 0 || y > 2 ||
+           !isalpha(static_cast<unsigned char>(letter))) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Please enter two numbers between 0 and 2 and a letter:";
+        std::cout << "Invalid input. Please enter two numbers between 0 and 2 and a letter: ";
     }
-    letter = toupper(letter);
+    letter = static_cast<char>(toupper(static_cast<unsigned char>(letter)));
     return bgf::Move<char>(x, y, letter);
 }

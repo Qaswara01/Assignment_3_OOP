@@ -1,13 +1,11 @@
-
 #pragma once
 #include <iostream>
-#include "../BoardGame_Framework.h"
+#include "BoardGame_Framework.h"
 #include <array>
 #include <memory>
 #include <optional>
 #include <string>
 #include <vector>
-
 
 class wordBoard : public bgf::Board<char> {
 private:
@@ -23,7 +21,14 @@ public:
 
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
-};////////////////////////////////////////////////////////////
+};
+
+class wordRandomPlayer : public bgf::Player<char> {
+public:
+    wordRandomPlayer(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
 
 class wordMinimaxPlayer : public bgf::Player<char> {
 private:
