@@ -18,7 +18,7 @@
 #include "BoardGame_Framework.h"
 #include "SUS.h"
 #include "FourInRow.h"
-#include "gam3_5x5.h"
+#include "game3_5x5.h"
 #include "Tic-tac-toe_game_4.h"
 #include "Misere_Tice_Tac_Toe.h"
 #include "Diamond_Tice_Tac_Toe.h"
