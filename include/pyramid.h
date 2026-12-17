@@ -6,7 +6,7 @@
 #include <string>
 #include <array>
 
-class New_Board : public bgf::Board<char> {
+class pyramid_Board : public bgf::Board<char> {
 public:
     New_Board();
 
@@ -28,7 +28,7 @@ private:
     static int evaluate(bgf::Board<char>& b, const bgf::Move<char>& move);
 };
 
-class New_UI : public bgf::ConsoleUI<char> {
+class pyramid_UI : public bgf::ConsoleUI<char> {
 private:
     std::shared_ptr<bgf::Player<char>> create_player(const std::string& label, char symbol);
 
