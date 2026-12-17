@@ -1,4 +1,5 @@
 #include "Numerical_Game.h"
+#include <memory> 
 #include <algorithm>
 #include <iostream>
 #include <limits>

@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <memory> 
 
 class Num_Board : public bgf::Board<int> {
 private:

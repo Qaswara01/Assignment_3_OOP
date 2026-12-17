@@ -20,7 +20,7 @@
 using namespace std;
 
 int main() {
-    srand(static_cast<unsigned>(time(0)));
+    std::srand(static_cast<unsigned>(std::time(NULL)));
 
     while (true) {
         cout << "\n==============================\n"

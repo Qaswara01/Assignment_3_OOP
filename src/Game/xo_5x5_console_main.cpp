@@ -1,5 +1,5 @@
 #include <memory>
-#include "gam3_5x5.h"
+#include "game3_5x5.h"
 
 int main() {
     auto board = std::make_shared<XOBoard>();

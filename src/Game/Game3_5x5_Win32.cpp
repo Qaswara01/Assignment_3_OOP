@@ -7,7 +7,7 @@
 
 #include <windows.h>
 #include "BoardGame_Framework.h"
-#include "gam3_5x5.h"
+#include "game3_5x5.h"
 #include <array>
 #include <memory>
 #include <string>
