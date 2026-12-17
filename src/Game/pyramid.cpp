@@ -8,7 +8,7 @@ using namespace std;
 
 
 
-New_Board::New_Board() : bgf::Board<char>(3, 5, '.') {
+pyramid_Board::pyramid_Board() : bgf::Board<char>(3, 5, '.') {
     for (int x = 0; x < rows; x++) {
         for (int y = 0; y < columns; y++) {
             if (abs(y - 2) > x) {
@@ -18,7 +18,7 @@ New_Board::New_Board() : bgf::Board<char>(3, 5, '.') {
     }
 }
 
-bool New_Board::update_board(const bgf::Move<char>& move) {
+bool pyramid_Board::update_board(const bgf::Move<char>& move) {
     int x = move.get_x(), y = move.get_y();
     if (!(in_bounds(x, y)) || board[x][y] != '.') return false;
     board[x][y] = move.get_symbol();
@@ -26,7 +26,7 @@ bool New_Board::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
-bool New_Board::undo_move(const bgf::Move<char>& move) {
+bool pyramid_Board::undo_move(const bgf::Move<char>& move) {
     int x = move.get_x(), y = move.get_y();
     if (!in_bounds(x, y) || board[x][y] != move.get_symbol()) return false;
     board[x][y] = '.';
@@ -34,7 +34,7 @@ bool New_Board::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 
-bool New_Board::is_win(const bgf::Player<char>& player) const {
+bool pyramid_Board::is_win(const bgf::Player<char>& player) const {
     static const int lines[7][3][2] = {
         {{1, 1}, {1, 2}, {1, 3}},
         {{2, 0}, {2, 1}, {2, 2}},
@@ -55,11 +55,11 @@ bool New_Board::is_win(const bgf::Player<char>& player) const {
     return false;
 }
 
-bool New_Board::is_draw(const bgf::Player<char>& player) const {
+bool pyramid_Board::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && !is_win(player);
 }
 
-vector<bgf::Move<char>> New_Board::get_valid_moves(char symbol) const {
+vector<bgf::Move<char>> pyramid_Board::get_valid_moves(char symbol) const {
     vector<bgf::Move<char>> moves;
     for (int x = 0; x < rows; x++) {
         for (int y = 0; y < columns; y++) {
@@ -71,8 +71,8 @@ vector<bgf::Move<char>> New_Board::get_valid_moves(char symbol) const {
     return moves;
 }
 
-unique_ptr<bgf::Board<char>> New_Board::clone() const {
-    return make_unique<New_Board>(*this);
+unique_ptr<bgf::Board<char>> pyramid_Board::clone() const {
+    return make_unique<pyramid_Board>(*this);
 }
 
 
@@ -118,7 +118,7 @@ int PyramidAI::evaluate(bgf::Board<char>& b, const bgf::Move<char>& move) {
 
 
 
-shared_ptr<bgf::Player<char>> New_UI::create_player(const string& label, char symbol) {
+shared_ptr<bgf::Player<char>> pyramid_UI::create_player(const string& label, char symbol) {
     string name = prompt_player_name(label);
     switch (prompt_player_type(label)) {
         case bgf::PlayerType::RANDOM:
@@ -130,13 +130,13 @@ shared_ptr<bgf::Player<char>> New_UI::create_player(const string& label, char sy
     }
 }
 
-array<shared_ptr<bgf::Player<char>>, 2> New_UI::setup_players() {
+array<shared_ptr<bgf::Player<char>>, 2> pyramid_UI::setup_players() {
     auto first = create_player("Player X", 'X');
     auto second = create_player("Player O", 'O');
     return {first, second};
 }
 
-optional<bgf::Move<char>> New_UI::get_human_move(const bgf::Player<char>& player) {
+optional<bgf::Move<char>> pyramid_UI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     cout << player.get_name() << " (" << player.get_symbol() << ") enter row and column: ";
     if (!(cin >> x >> y)) {
