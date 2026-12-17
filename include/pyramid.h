@@ -8,7 +8,7 @@
 
 class pyramid_Board : public bgf::Board<char> {
 public:
-    New_Board();
+    pyramid_Board();
 
     bool update_board(const bgf::Move<char>& move) override;
     bool undo_move(const bgf::Move<char>& move) override;
