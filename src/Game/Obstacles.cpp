@@ -6,6 +6,7 @@
 #include <random>
 #include <climits>
 #include <cstdlib>
+#include <limits>
 using namespace std;
 
     vector<pair<int, int>> New_Board::empty_cells() const{
@@ -51,7 +52,7 @@ using namespace std;
   
     New_Board::New_Board() : bgf::Board<char>(6, 6, '.'){}
 
-    bool New_Board:: update_board(const bgf::Move<char>& move) override{
+    bool New_Board::update_board(const bgf::Move<char>& move) {
         int x = move.get_x();
         int y = move.get_y();
         char symbol = move.get_symbol();
@@ -60,19 +61,19 @@ using namespace std;
         board[x][y] = symbol;
         ++n_moves;
         if(n_moves % 2 == 0 && !has_four_symbols(symbol))
-        add_obstacles(2);
+            add_obstacles(2);
         return true;
     }
 
-    bool New_Board::is_win(const bgf::Player<char>& player) const override{
+    bool New_Board::is_win(const bgf::Player<char>& player) const {
         return has_four_symbols(player.get_symbol());
     }
 
-    bool New_Board::is_draw(const bgf::Player<char>& player) const override{
+    bool New_Board::is_draw(const bgf::Player<char>& player) const {
         return !is_win(player) && empty_cells().empty();
     }
 
-    vector<bgf::Move<char>>New_Board:: get_valid_moves(char symbol)const override{
+    vector<bgf::Move<char>> New_Board::get_valid_moves(char symbol) const {
         vector<bgf::Move<char>> moves;
         for(const auto& [x, y] :empty_cells())
         moves.emplace_back(x,y,symbol);
@@ -127,7 +128,7 @@ using namespace std;
     }
 
     
-    static vector<pair<int, int>>New_AI:: ordered_moves(const Grid& g) {
+    vector<pair<int, int>> New_AI::ordered_moves(const Grid& g) {
         vector<pair<int, int>> m;
         for (int i = 0; i < N; ++i)
             for (int j = 0; j < N; ++j)
@@ -163,12 +164,12 @@ using namespace std;
     }
 
 
-    New_AI::New_AI(string name, char symbol, char opponent_symbol = '\0', int search_depth = 4)
+    New_AI::New_AI(string name, char symbol, char opponent_symbol, int search_depth)
         : bgf::Player<char>(name, symbol, bgf::PlayerType::AI),
         opponent(opponent_symbol ? opponent_symbol : (symbol == 'X' ? 'O' : 'X')),
         depth(search_depth) {}
 
-    optional<bgf::Move<char>> choose_move() override {
+    optional<bgf::Move<char>> New_AI::choose_move() {
         const bgf::Board<char>* b = get_board_ptr();
         if (!b) return nullopt;
 
@@ -202,3 +203,27 @@ using namespace std;
         }
         return bgf::Move<char>(bestMove.first, bestMove.second, symbol);
     }
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> ObstacleUI::setup_players() {
+    auto create = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+        std::string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
+        if (type == bgf::PlayerType::RANDOM)
+            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        if (type == bgf::PlayerType::AI)
+            return std::make_shared<New_AI>(name, symbol);
+        return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+    };
+    return { create("Player 1", 'X'), create("Player 2", 'O') };
+}
+
+std::optional<bgf::Move<char>> ObstacleUI::get_human_move(const bgf::Player<char>& player) {
+    int x, y;
+    std::cout << player.get_name() << " (" << player.get_symbol() << "), enter row and column (0-5): ";
+    while (!(std::cin >> x >> y)) {
+        if (std::cin.eof()) std::exit(0);
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Enter two numbers: ";
+    }
+    return bgf::Move<char>(x, y, player.get_symbol());
+}

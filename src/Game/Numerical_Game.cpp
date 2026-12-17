@@ -1,4 +1,4 @@
-#include "Num_Board.h"
+#include "Numerical_Game.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
