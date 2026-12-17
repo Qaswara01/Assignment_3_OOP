@@ -7,9 +7,9 @@
 #include <string>
 #include <vector>
 
-class New_Board : public bgf::Board<char> {
+class fourD_Board : public bgf::Board<char> {
 public:
-    New_Board();
+    fourD_Board();
 
     bool update_board(const bgf::Move<char>& move) override;
     bool undo_move(const bgf::Move<char>& move) override;
@@ -38,7 +38,7 @@ public:
     std::optional<bgf::Move<char>> choose_move() override;
 };
 
-class New_UI : public bgf::ConsoleUI<char> {
+class fourD_UI : public bgf::ConsoleUI<char> {
     std::shared_ptr<bgf::Player<char>> create_player(const std::string& label, char symbol);
 
 public:
