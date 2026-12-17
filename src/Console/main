@@ -4,6 +4,8 @@
 #include <limits>
 #include "Numerical_Game.h"
 #include "game_3.h"
+#include "4D_board.h"
+#include "pyramid.h"
 #include"C:\Users\CITY STORE\Desktop\ass3part2\Project1\Tic-tac-toe_game_4.h"
 #include <iostream>
 using namespace std;
@@ -89,6 +91,14 @@ int main() {
             bgf::GameEngine<char> game(board, players, ui);
             //bgf::GameEngine<char> game(board, players, ui);
 
+            game.run();
+            break;
+        }
+        case 7: {
+            auto board = make_shared<New_Board>();
+            auto ui = make_shared<New_UI>();
+            auto players = ui->setup_players();
+            bgf::GameEngine<char> game(board, players, ui);
             game.run();
             break;
         }
