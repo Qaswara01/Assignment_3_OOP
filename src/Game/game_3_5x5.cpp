@@ -1,4 +1,4 @@
-#include "gam3_5x5.h"
+#include "game3_5x5.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
